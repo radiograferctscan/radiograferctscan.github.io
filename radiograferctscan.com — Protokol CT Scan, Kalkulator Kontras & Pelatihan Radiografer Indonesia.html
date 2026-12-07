@@ -336,6 +336,13 @@
       .hero-slide .kb-img { animation: none !important; }
     }
   </style>
+
+  <style id="sb_sim_styles">
+    #simulator .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    #simulator .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    #simulator .custom-scroll::-webkit-scrollbar-track { background: #0b1320; }
+    #simulator .custom-scroll::-webkit-scrollbar-thumb { background: #263850; border-radius: 9999px; }
+  </style>
 </head>
 <body class="font-sans antialiased overflow-x-hidden">
 
@@ -353,6 +360,7 @@
       <nav class="hidden items-center gap-5 text-[13px] font-semibold ed-muted whitespace-nowrap lg:flex">
         <a href="#protokol" class="transition hover:text-brand-teal dark:hover:text-brand-cyan">Protokol</a>
         <a href="#kalkulator" class="transition hover:text-brand-teal dark:hover:text-brand-cyan">Kalkulator</a>
+        <a href="#simulator" class="transition hover:text-brand-teal dark:hover:text-brand-cyan">Simulasi Split-Bolus</a>
         <a href="#assessment" class="transition hover:text-brand-teal dark:hover:text-brand-cyan">Assessment</a>
         <a href="#program" class="transition hover:text-brand-teal dark:hover:text-brand-cyan">Kurikulum</a>
         <a href="#metodologi" class="transition hover:text-brand-teal dark:hover:text-brand-cyan">Metodologi</a>
@@ -378,6 +386,7 @@
       <div class="flex flex-col gap-1.5 text-sm font-semibold ed-muted">
         <a href="#protokol" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-[var(--bg-subtle)]">Perpustakaan Protokol</a>
         <a href="#kalkulator" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-[var(--bg-subtle)]">Kalkulator Praktis CT</a>
+        <a href="#simulator" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-[var(--bg-subtle)]">Simulasi Injektor Split-Bolus</a>
         <a href="#assessment" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-[var(--bg-subtle)]">Self-Assessment Unit CT</a>
         <a href="#program" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-[var(--bg-subtle)]">Kurikulum &amp; In-House Training</a>
         <a href="#metodologi" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-[var(--bg-subtle)]">Metodologi &amp; Kredibilitas</a>
@@ -1300,6 +1309,298 @@
               <div id="delayPhasesList" class="mt-4 space-y-2 border-t border-white/10 pt-4 text-xs"></div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Simulasi Injektor Dual-Head Split-Bolus CT per Kasus -->
+    <section id="simulator" aria-label="Simulasi Injektor Dual-Head Split-Bolus CT per Kasus" class="overflow-x-hidden border-t border-[var(--border-hairline)] bg-[var(--bg-page)] px-3.5 py-14 sm:px-6 sm:py-16">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-brand-amber dark:text-brand-gold">Simulator Ruang Konsol</span>
+            <h2 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Simulasi Injektor Dual-Head Split-Bolus CT</h2>
+            <p class="mt-1.5 max-w-3xl text-sm ed-muted">Simulasi interaktif 14 protokol klinis lintas organ (Urologi, Trauma, Pediatrik, Onkologi, Kardiak, Vaskular termasuk May-Thurner Syndrome) lengkap dengan kurva atenuasi HU dan kalkulator jeda Pause.</p>
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-300">100% Netral Merk</span>
+            <button id="sb_tabSimBtn" type="button" class="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition">Simulator Kasus</button>
+            <button id="sb_tabCalcBtn" type="button" class="rounded-lg bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 transition hover:bg-slate-700">Kalkulator Jeda</button>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-800 bg-[#070d16] p-3.5 text-slate-100 shadow-2xl sm:p-5">
+
+
+    <!-- VIEW 1: SIMULATOR PER KASUS -->
+    <section id="sb_simView" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left Column: Case Selector (13 Cases) -->
+      <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Kasus Klinis (14)</span>
+            <span id="sb_caseCountBadge" class="text-[11px] mono px-2 py-0.5 rounded bg-slate-800 text-sky-300">14 kasus</span>
+          </div>
+          <div id="sb_catFilterBar" class="flex flex-wrap gap-1.5 mb-3"></div>
+          <div id="sb_caseList" class="space-y-1.5 max-h-[420px] lg:max-h-[680px] overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Live Dual-Head Console + Mechanical Syringes + Bloodstream + HU Oscilloscope -->
+      <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+
+        <!-- Active Case Header + Controls -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-800">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap mb-1">
+                <span id="sb_activeCatPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">UROLOGI</span>
+                <span id="sb_activePhaseBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">2 Fase · 1× Scan</span>
+              </div>
+              <h2 id="sb_activeCaseTitle" class="text-lg sm:text-xl font-extrabold text-white">CTU Dewasa (Hematuria &amp; Batu)</h2>
+              <p id="sb_activeCaseSub" class="text-xs sm:text-sm text-slate-400 mt-0.5">Nefrografik + Ekskretori dalam satu akuisisi pasca-kontras</p>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="sb_btnStart" type="button" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5">
+                <span id="sb_btnStartLabel">START</span>
+              </button>
+              <button id="sb_btnHold" type="button" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">HOLD</button>
+              <button id="sb_btnReset" type="button" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">RESET</button>
+              <div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl p-1 gap-1">
+                <button type="button" data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold mono bg-slate-800 text-slate-300">1×</button>
+                <button type="button" data-speed="5" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold mono bg-sky-500 text-slate-950">5×</button>
+                <button type="button" data-speed="20" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold mono bg-slate-800 text-slate-300">20×</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pediatric Weight Slider (Only visible on weight-based pediatric cases) -->
+          <div id="sb_pedsWeightBar" class="hidden mt-3.5 p-3 rounded-xl bg-sky-950/40 border border-sky-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1">
+              <label for="sb_pedsWeightSlider" class="text-xs font-bold text-sky-300 whitespace-nowrap">Berat Badan Anak:</label>
+              <input id="sb_pedsWeightSlider" type="range" min="8" max="77" value="25" class="w-full accent-sky-400 cursor-pointer">
+              <span id="sb_pedsWeightVal" class="mono text-sm font-extrabold text-white bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-700 shrink-0">25 kg</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <span id="sb_pedsDoseVal" class="mono text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Total: 50 ml (25+25)</span>
+              <span id="sb_pedsKvpVal" class="mono text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">80 kVp</span>
+            </div>
+          </div>
+
+          <!-- Console + Mechanical Dual-Syringe Grid -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 mt-4">
+
+            <!-- Mechanical Dual-Head Syringe SVG (100% Brand Neutral) -->
+            <div class="xl:col-span-5 bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold mono text-slate-400 uppercase">Injektor Dual-Head (Live)</span>
+                <span id="sb_injectorStatePill" class="px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-slate-800 text-slate-300">STANDBY</span>
+              </div>
+              <div class="flex justify-center">
+                <svg id="sb_injectorSvg" viewBox="0 0 320 270" class="w-full max-w-[320px] h-auto" aria-label="Simulator Mekanis Tabung A dan B">
+                  <!-- Drive Head Chassis -->
+                  <rect x="34" y="8" width="252" height="36" rx="8" fill="#132238" stroke="#334d6e" stroke-width="2"/>
+                  <text x="96" y="30" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800" font-family="monospace">A · KONTRAS</text>
+                  <line x1="160" y1="14" x2="160" y2="38" stroke="#334d6e" stroke-width="1.5"/>
+                  <text x="224" y="30" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800" font-family="monospace">B · NaCl 0,9%</text>
+
+                  <!-- Piston Rods -->
+                  <rect id="sb_rodA" x="91" y="44" width="10" height="10" fill="#64748b"/>
+                  <rect id="sb_rodB" x="219" y="44" width="10" height="10" fill="#64748b"/>
+
+                  <!-- Syringe A Barrel -->
+                  <rect id="sb_barrelA" x="62" y="46" width="68" height="128" rx="8" fill="#0d1829" stroke="#475569" stroke-width="2.5"/>
+                  <rect id="sb_liquidA" x="65" y="54" width="62" height="117" rx="5" fill="#22c55e"/>
+                  <rect id="sb_plungerA" x="65" y="48" width="62" height="8" rx="3" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+                  <text id="sb_volTextA" x="96" y="156" text-anchor="middle" fill="#07131e" font-size="13" font-weight="800" font-family="monospace">115 ml</text>
+                  <polygon id="sb_tipA" points="80,174 112,174 101,190 91,190" fill="#22c55e"/>
+
+                  <!-- Syringe B Barrel -->
+                  <rect id="sb_barrelB" x="190" y="46" width="68" height="128" rx="8" fill="#0d1829" stroke="#475569" stroke-width="2.5"/>
+                  <rect id="sb_liquidB" x="193" y="54" width="62" height="117" rx="5" fill="#38bdf8"/>
+                  <rect id="sb_plungerB" x="193" y="48" width="62" height="8" rx="3" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+                  <text id="sb_volTextB" x="224" y="156" text-anchor="middle" fill="#07131e" font-size="13" font-weight="800" font-family="monospace">60 ml</text>
+                  <polygon id="sb_tipB" points="208,174 240,174 229,190 219,190" fill="#38bdf8"/>
+
+                  <!-- Animated Chevron LEDs Left (A) & Right (B) -->
+                  <g id="sb_chevA" stroke="#1e3a2f" stroke-width="3" fill="none" stroke-linecap="round">
+                    <polyline points="36,68 44,76 52,68"/>
+                    <polyline points="36,92 44,100 52,92"/>
+                    <polyline points="36,116 44,124 52,116"/>
+                    <polyline points="36,140 44,148 52,140"/>
+                  </g>
+                  <g id="sb_chevB" stroke="#18324a" stroke-width="3" fill="none" stroke-linecap="round">
+                    <polyline points="268,68 276,76 284,68"/>
+                    <polyline points="268,92 276,100 284,92"/>
+                    <polyline points="268,116 276,124 284,116"/>
+                    <polyline points="268,140 276,148 284,140"/>
+                  </g>
+
+                  <!-- Y-Connector Tubing -->
+                  <path id="sb_tubeA" d="M 96 190 L 96 214 L 160 232" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path id="sb_tubeB" d="M 224 190 L 224 214 L 160 232" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line id="sb_tubeOut" x1="160" y1="232" x2="160" y2="264" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+                  <circle cx="160" cy="232" r="7" fill="#0f172a" stroke="#64748b" stroke-width="2.5"/>
+
+                  <!-- Flowing Droplets Layer -->
+                  <g id="sb_dropletsLayer"></g>
+
+                  <!-- Pause / KVO Overlay Pill -->
+                  <g id="sb_pauseOverlay" opacity="0">
+                    <rect x="92" y="198" width="136" height="26" rx="13" fill="#422006" stroke="#f59e0b" stroke-width="2"/>
+                    <text id="sb_pauseOverlayText" x="160" y="215" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800" font-family="monospace">PAUSE · KVO</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Live Pressure & Timer Footer -->
+              <div class="mt-2 pt-2.5 border-t border-slate-800 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400">Live Pressure (Limit 325 psi)</span>
+                  <span id="sb_psiReadout" class="mono font-bold text-emerald-300">0 psi</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                  <div id="sb_psiBar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Console Protocol Table (Countdowns on Every Row!) -->
+            <div class="xl:col-span-7 bg-[#09152b] border border-sky-800/60 rounded-xl p-3.5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-sky-900/70">
+                  <span class="text-xs font-bold text-sky-200 tracking-wide">LAYAR KONSOL INJECTOR (HITUNG MUNDUR LIVE)</span>
+                  <span id="sb_masterClock" class="mono text-sm font-extrabold text-amber-300 bg-slate-950 px-2.5 py-0.5 rounded border border-slate-800">T = 00:00</span>
+                </div>
+
+                <!-- Table Header -->
+                <div class="grid grid-cols-12 gap-1.5 text-[11px] font-bold text-slate-400 px-1 mb-1.5">
+                  <div class="col-span-2">Tabung</div>
+                  <div class="col-span-4">Fase / Flow Rate</div>
+                  <div class="col-span-3 text-center">Volume</div>
+                  <div class="col-span-3 text-center">Sisa Waktu</div>
+                </div>
+
+                <!-- Dynamic Rows -->
+                <div id="sb_consoleRows" class="space-y-1.5"></div>
+              </div>
+
+              <!-- Console Totals & Active Status Strip -->
+              <div class="mt-3 pt-3 border-t border-sky-900/70 grid grid-cols-3 gap-2">
+                <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
+                  <div class="text-[10px] text-slate-400 uppercase font-bold">Total A+B</div>
+                  <div id="sb_totalVolDisplay" class="mono text-sm sm:text-base font-extrabold text-white">175 ml</div>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
+                  <div class="text-[10px] text-slate-400 uppercase font-bold">Durasi Total</div>
+                  <div id="sb_totalDurDisplay" class="mono text-sm sm:text-base font-extrabold text-white">09:19</div>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
+                  <div class="text-[10px] text-slate-400 uppercase font-bold">Timing 1× Scan</div>
+                  <div id="sb_scanTimingShort" class="mono text-xs font-bold text-teal-300 leading-tight mt-0.5">90–100 dtk B2</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloodstream Wave Visualizer + Live HU Oscilloscope -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Bloodstream & 1x CT Gantry Scan Sweep -->
+          <div class="md:col-span-7 bg-slate-900/95 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Aliran Kontras di Tubuh &amp; Jendela 1× Scan CT</h3>
+              <span id="sb_scanStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold mono bg-slate-800 text-slate-400">MENUNGGU</span>
+            </div>
+            <div class="relative w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+              <canvas id="sb_vesselCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <p id="sb_liveNarration" class="text-xs sm:text-sm text-emerald-300 font-semibold mt-2.5 min-h-[20px]">
+              Tekan START untuk melihat pergerakan Bolus 1, hitung mundur Pause, dan sapuan 1× Scan CT.
+            </p>
+          </div>
+
+          <!-- Real-Time HU Time-Attenuation Curve -->
+          <div class="md:col-span-5 bg-slate-900/95 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Kurva Atenuasi (HU vs Waktu)</h3>
+              <span class="text-[11px] mono text-slate-400">Real-Time</span>
+            </div>
+            <div class="relative w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+              <canvas id="sb_huCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2.5">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Fase Lambat (B1)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>Fase Cepat (B2/B3)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-teal-400/40 border border-teal-400 inline-block"></span>1× Scan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clinical Evidence, Timing Details & Pitfall Card -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5">Bukti Jurnal &amp; Manfaat Klinis</div>
+            <p id="sb_evidenceText" class="text-sm text-slate-200 leading-relaxed"></p>
+            <div class="mt-2.5 pt-2.5 border-t border-slate-800 text-xs text-slate-400">
+              <span class="font-bold text-slate-300">Timing Akuisisi:</span> <span id="sb_timingFullText"></span>
+            </div>
+          </div>
+          <div class="bg-slate-900/95 border border-amber-500/30 rounded-2xl p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">Catatan Teknis &amp; Pitfall Konsol</div>
+            <p id="sb_pitfallText" class="text-sm text-slate-200 leading-relaxed"></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: KALKULATOR RUMUS PAUSE -->
+    <section id="sb_calcView" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-6 space-y-5">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">PERSAMAAN PERANCANGAN JEDA</span>
+          <h2 class="text-xl font-extrabold text-white mt-2">Kalkulator Jeda (Pause) Injektor Split-Bolus</h2>
+          <p class="text-sm text-slate-400 mt-1">Rumus baku: <span class="mono text-amber-300 font-bold">Pause = T1 − Durasi B1 − T2</span></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <label for="sb_calcT1" class="block text-xs font-bold text-amber-300 mb-1.5">Target Fase Lambat T1 (detik)</label>
+            <input id="sb_calcT1" type="number" min="20" max="1200" value="75" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-lg font-extrabold mono text-white focus:outline-none focus:border-amber-400">
+            <p class="text-[11px] text-slate-400 mt-1.5">Contoh: Vena porta 70–75 dtk, CTU 480–700 dtk</p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <label for="sb_calcB1" class="block text-xs font-bold text-emerald-300 mb-1.5">Durasi Injeksi Bolus 1 (detik)</label>
+            <input id="sb_calcB1" type="number" min="5" max="120" value="25" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-lg font-extrabold mono text-white focus:outline-none focus:border-emerald-400">
+            <p class="text-[11px] text-slate-400 mt-1.5">Volume B1 ÷ Flow Rate B1 (mis. 50 mL ÷ 2 mL/s)</p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <label for="sb_calcT2" class="block text-xs font-bold text-sky-300 mb-1.5">Target Fase Cepat T2 (detik)</label>
+            <input id="sb_calcT2" type="number" min="5" max="150" value="20" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-lg font-extrabold mono text-white focus:outline-none focus:border-sky-400">
+            <p class="text-[11px] text-slate-400 mt-1.5">Contoh: Arteri 20–25 dtk, Nefrografik 90–100 dtk</p>
+          </div>
+        </div>
+
+        <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-5 text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Hasil Program Jeda (Pause) di Injektor</div>
+          <div id="sb_calcResult" class="mono text-4xl sm:text-5xl font-black text-white mt-2">30 detik (00:30)</div>
+          <p id="sb_calcWarning" class="text-xs text-slate-300 mt-2">Bolus 1 dan Bolus 2 bertemu tepat di detik ke-75 untuk 1× akuisisi CT.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-preset="75,25,20" class="calc-preset px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Preset Trauma (75 / 25 / 20)</button>
+          <button type="button" data-preset="600,30,90" class="calc-preset px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Preset CTU 10 mnt (600 / 30 / 90)</button>
+          <button type="button" data-preset="70,24,16" class="calc-preset px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Preset Pankreas / Leher (70 / 24 / 16)</button>
+        </div>
+      </div>
+    </section>
+
+  
         </div>
       </div>
     </section>
@@ -3153,6 +3454,974 @@
         showToast('Membuka WhatsApp dengan pesan terstruktur...');
       });
     });
+  </script>
+
+  <script id="sb_simulator_script">
+  (() => {
+
+    const CASES = [
+      {
+        id: 'ctu-dewasa',
+        cat: 'Urologi',
+        title: 'CTU Dewasa (Hematuria & Batu)',
+        sub: 'Nefrografik + Ekskretori dalam 1× scan pasca-kontras',
+        phases: '2 Fase · 1× Scan',
+        targetSlow: 'Ureter (Ekskretori)',
+        targetFast: 'Parenkim Ginjal',
+        scanShort: '90–100 dtk B2',
+        timingFull: 'Scan tunggal 90–100 detik pasca-Bolus 2 (1× sapuan abdomen–pelvis).',
+        evidence: 'RCT n = 180 (JCCP 2025): dosis radiasi turun 44,9% (10,2 vs 18,5 mSv; p < 0,001) dengan sensitivitas 93,5% dan spesifisitas 96,6%. Hemat >50% pada wanita dan pasien overweight (PMC8193142).',
+        pitfall: 'Wajib hidrasi oral 500–1.000 mL air (15–45 mnt pra-scan) atau furosemid dosis rendah 0,1 mg/kg IV (maks 10 mg) agar ureter distal tidak kosong. Aktifkan KVO selama jeda panjang.',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (Ekskretori)', rate: 1.5, vol: 45, dur: 30 },
+          { type: 'B', label: 'Saline Spacer', rate: 1.5, vol: 20, dur: 13 },
+          { type: 'P', label: 'Pause (Ekskresi Ureter)', rate: 0, vol: 0, dur: 480 },
+          { type: 'A', label: 'Bolus 2 (Nefrografik)', rate: 3.0, vol: 70, dur: 23 },
+          { type: 'B', label: 'Saline Chaser', rate: 3.0, vol: 40, dur: 13 }
+        ]
+      },
+      {
+        id: 'politrauma',
+        cat: 'Trauma',
+        title: 'Politrauma WBCT (ACR / ESER)',
+        sub: 'Arteri + Vena Porta dalam 1 sapuan cepat kraniokaudal',
+        phases: '2 Fase · 1× Scan',
+        targetSlow: 'Vena Porta / Organ',
+        targetFast: 'Aorta (Arteri)',
+        scanShort: 'BT Aorta + 6 dtk',
+        timingFull: 'Bolus tracking aorta pada Bolus 2 (300 HU + 6 dtk), total ~75–80 detik.',
+        evidence: 'Uji acak n = 66 (PMC12049156): DLP turun 31,1% dan 100% arteri diagnostik. Kombinasi dengan IR menekan dosis efektif WBCT hingga 4,8 mSv (hemat hingga 77%; PMC13107676). Limpa 141,7 HU, pankreas 121,7 HU, korteks ginjal 240,6 HU (PMC12574477).',
+        pitfall: 'Bila tampak contrast blush yang meragukan antara ekstravasasi aktif vs pseudoaneurisma halus, wajib tambah 1 sapuan selective delayed (3–5 menit) hanya pada organ target.',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (60% Vena)', rate: 2.0, vol: 60, dur: 30 },
+          { type: 'B', label: 'Saline Spacer', rate: 2.0, vol: 20, dur: 10 },
+          { type: 'P', label: 'Pause (Jeda Vena)', rate: 0, vol: 0, dur: 35 },
+          { type: 'A', label: 'Bolus 2 (40% Arteri)', rate: 4.0, vol: 50, dur: 13 },
+          { type: 'B', label: 'Saline Chaser', rate: 4.0, vol: 40, dur: 10 }
+        ]
+      },
+      {
+        id: 'peds-kim',
+        cat: 'Pediatrik',
+        title: 'CT Abdomen Anak 50:50 (Kim 2017)',
+        sub: 'Simplified fixed-timing tanpa bolus tracking (n = 214 anak)',
+        phases: 'Late-Art + Porta',
+        targetSlow: 'Vena Porta / Hepar',
+        targetFast: 'Aorta (Late-Art)',
+        scanShort: '25 dtk awal B2',
+        timingFull: 'Tanpa bolus tracking. Bolus 2 dimulai tepat 30 detik dari awal Bolus 1, lalu scan tepat 25 detik dari awal Bolus 2.',
+        evidence: 'Studi Kim et al. (Clinical Imaging 2017; n = 214 anak usia 1–17 thn): dosis efektif turun signifikan (2,46 vs 2,85 mSv; p = 0,002), aorta 340,1 vs 223,9 HU, noise lebih rendah, dan 0 kasus artefak ekskresi ginjal dini.',
+        pitfall: 'Rasio 50:50 sedikit menurunkan atenuasi vena porta (tercatat 1 false-negative obliterasi vena porta kronis). Bila curiga patologi vena porta atau transplantasi hepar, gunakan rasio 2/3 di Bolus 1 atau konfirmasi USG Doppler.',
+        weightBased: 'kim',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (50% BB)', rate: 2.0, vol: 25, dur: 13 },
+          { type: 'B', label: 'Saline 1 (= Vol B1)', rate: 2.0, vol: 25, dur: 13 },
+          { type: 'P', label: 'Sisa Jeda 30 dtk', rate: 0, vol: 0, dur: 4 },
+          { type: 'A', label: 'Bolus 2 (50% BB)', rate: 2.0, vol: 25, dur: 13 },
+          { type: 'B', label: 'Saline 2 + Scan 25 dtk', rate: 2.0, vol: 25, dur: 12 }
+        ]
+      },
+      {
+        id: 'triple-upjo',
+        cat: 'Urologi',
+        title: 'Triple-Bolus CTU (UPJO & Donor)',
+        sub: 'Arteri Renalis + Nefrografik + Ekskretori (3 Fase dalam 1 Scan)',
+        phases: '3 Fase · 1× Scan',
+        targetSlow: 'Ureter + Parenkim',
+        targetFast: 'Arteri Renalis',
+        scanShort: '25 dtk pasca-B3',
+        timingFull: 'Scan 1× tepat 25 detik pasca-Bolus 3 (atau bolus tracking aorta).',
+        evidence: 'Studi Feb 2026 (23 TB-CTU vs 70 SB-CTU; PMC12937586): atenuasi arteri/vena renalis dan ureter lebih tinggi signifikan (p < 0,001) dengan diferensiasi arteri–vena kuat (kappa = 0,77) untuk deteksi crossing vessel UPJO.',
+        pitfall: 'Pastikan hidrasi oral 1.000 mL pra-scan dan KVO aktif selama jeda pertama (5–15 menit) agar kateter tidak macet saat Bolus 3 ditembakkan pada 4 mL/s.',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (Ekskretori)', rate: 1.5, vol: 30, dur: 20 },
+          { type: 'P', label: 'Pause 1 (Ureter)', rate: 0, vol: 0, dur: 480 },
+          { type: 'A', label: 'Bolus 2 (Nefrografik)', rate: 2.5, vol: 50, dur: 20 },
+          { type: 'P', label: 'Pause 2 (Parenkim)', rate: 0, vol: 0, dur: 75 },
+          { type: 'A', label: 'Bolus 3 (Arteri Renalis)', rate: 4.0, vol: 40, dur: 10 },
+          { type: 'B', label: 'Saline Chaser', rate: 4.0, vol: 40, dur: 10 }
+        ]
+      },
+      {
+        id: 'ctu-cakut',
+        cat: 'Pediatrik',
+        title: 'CTU Pediatrik (CAKUT)',
+        sub: 'Vaskular/Parenkim Ginjal + Ekskretori Ureter dalam 1 eksposi',
+        phases: '2 Fase · 1× Scan',
+        targetSlow: 'Ureter (CAKUT)',
+        targetFast: 'Vaskular Ginjal',
+        scanShort: '20–35 dtk B2',
+        timingFull: 'Scan 20–35 detik pasca-Bolus 2 sesuai kebutuhan vaskular/parenkim.',
+        evidence: 'Studi ~300 kasus anak (PMC8522927): memetakan pembuluh darah aberan sekaligus obstruksi ureter untuk perencanaan bedah CAKUT hanya dalam 1 eksposi.',
+        pitfall: 'Jangan membagi volume kontras terlalu kecil (<1–1,5 mL/kg) pada anak dengan hidronefrosis berat karena kedua fase bisa sama-sama redup.',
+        weightBased: 'cakut',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (50% BB)', rate: 1.5, vol: 25, dur: 17 },
+          { type: 'B', label: 'Saline Spacer', rate: 1.5, vol: 15, dur: 10 },
+          { type: 'P', label: 'Pause (15 mnt Ureter)', rate: 0, vol: 0, dur: 900 },
+          { type: 'A', label: 'Bolus 2 (50% BB)', rate: 1.5, vol: 25, dur: 17 },
+          { type: 'B', label: 'Saline Chaser', rate: 1.5, vol: 20, dur: 13 }
+        ]
+      },
+      {
+        id: 'pankreas-cta',
+        cat: 'Onkologi',
+        title: 'Pankreas CTA & Metastasis Hepar',
+        sub: 'Fase Pankreatik/Arteri + Vena Porta dalam 1 akuisisi',
+        phases: '2 Fase · 1× Scan',
+        targetSlow: 'Vena Porta / Hepar',
+        targetFast: 'Pankreas / Arteri',
+        scanShort: 'BT 280 HU + 15 dtk',
+        timingFull: 'Bolus tracking pada Bolus 2 (trigger aorta 280 HU + delay 15 detik).',
+        evidence: 'Studi 82 pasien kanker pankreas (91 lesi hepar; PubMed 29063133): akurasi lesi hepar 97,8%, sensitivitas 96,7%, spesifisitas 100%, dengan tumor conspicuity 60,8 HU.',
+        pitfall: 'Total volume 140 mL perlu evaluasi eGFR ketat; bila pasien CKD, turunkan tegangan ke 80–100 kV + IR/DLR atau pakai VMI 40–55 keV (DECT). Tidak untuk karakterisasi awal HCC/LI-RADS.',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (Vena Porta)', rate: 2.5, vol: 100, dur: 40 },
+          { type: 'B', label: 'Saline Spacer', rate: 2.5, vol: 20, dur: 8 },
+          { type: 'P', label: 'Pause (Jeda Hepar)', rate: 0, vol: 0, dur: 30 },
+          { type: 'A', label: 'Bolus 2 (Pankreatik)', rate: 4.0, vol: 40, dur: 10 },
+          { type: 'B', label: 'Saline Chaser', rate: 4.0, vol: 40, dur: 10 }
+        ]
+      },
+      {
+        id: 'pre-tavi',
+        cat: 'Kardiak',
+        title: 'CT Pre-TAVI / TAVR',
+        sub: 'ECG-gated katup aorta & koroner + helical akses aorto-iliaka',
+        phases: 'Jantung + Aorta',
+        targetSlow: 'Akses Aorto-Iliaka',
+        targetFast: 'Katup & Koroner',
+        scanShort: 'BT Pangkal Aorta',
+        timingFull: 'Bolus tracking di pangkal aorta untuk volume scan ECG-gated, disambung helical aorto-iliaka.',
+        evidence: 'Studi PubMed 34236462 (2021): kualitas visual arteri koroner kategori excellent melonjak dari 24,3% menjadi 57,1% (p = 0,03) dibanding single-bolus.',
+        pitfall: 'Hangatkan kontras 350–370 mgI/mL ke 37 °C dan pastikan IV 18G paten agar laju 4–5 mL/s berjalan mulus tanpa memicu alarm batas tekanan 325 psi.',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (ECG Jantung)', rate: 5.0, vol: 60, dur: 12 },
+          { type: 'P', label: 'Transisi Cepat', rate: 0, vol: 0, dur: 4 },
+          { type: 'A', label: 'Bolus 2 (Aorto-Iliaka)', rate: 4.0, vol: 32, dur: 8 },
+          { type: 'B', label: 'Saline Chaser', rate: 4.0, vol: 40, dur: 10 }
+        ]
+      },
+      {
+        id: 'laa-thrombus',
+        cat: 'Kardiak',
+        title: 'Eksklusi Trombus LAA (Stroke/AF)',
+        sub: 'Membedakan trombus sejati vs slow flow tanpa scan delayed terpisah',
+        phases: 'Delayed LAA + Art',
+        targetSlow: 'LAA (Stasis Check)',
+        targetFast: 'Aorta / Koroner',
+        scanShort: 'BT Aorta ECG',
+        timingFull: 'Scan ECG-gated prospektif dengan bolus tracking aorta asendens pada Bolus 2.',
+        evidence: 'Studi PMC13345591 (2026) & PMC5716950: jeda ±3 menit pasca-bolus awal membiarkan kontras mengisi left atrial appendage secara merata sehingga artefak slow flow tereliminasi.',
+        pitfall: 'Aktifkan saline spacer 20 mL dan KVO selama jeda 3 menit agar jalur IV tetap lancar sebelum Bolus 2 kecepatan tinggi (4,5 mL/s).',
+        steps: [
+          { type: 'A', label: 'Bolus Awal (Isi LAA)', rate: 3.0, vol: 35, dur: 12 },
+          { type: 'B', label: 'Saline Spacer', rate: 3.0, vol: 20, dur: 7 },
+          { type: 'P', label: 'Pause (3 mnt LAA)', rate: 0, vol: 0, dur: 180 },
+          { type: 'A', label: 'Bolus Utama (ECG)', rate: 4.5, vol: 70, dur: 16 },
+          { type: 'B', label: 'Saline Chaser', rate: 4.5, vol: 50, dur: 11 }
+        ]
+      },
+      {
+        id: 'post-evar',
+        cat: 'Kardiak',
+        title: 'Surveilans Post-EVAR (+ DECT VNC)',
+        sub: 'Endoleak cepat (Tipe I/III) + lambat (Tipe II) + VNC dalam 1 scan',
+        phases: '3 Fase · 1× Scan',
+        targetSlow: 'Endoleak Tipe II',
+        targetFast: 'Aorta / Tipe I-III',
+        scanShort: 'BT Aorta + VNC',
+        timingFull: 'Bolus tracking aorta pada Bolus 2 disertai rekonstruksi DECT Virtual Non-Contrast.',
+        evidence: 'Uji prospektif n = 50 (PMC5334388): memangkas dosis radiasi hingga 42% pada surveilans seumur hidup dengan laju deteksi endoleak primer 96% (sejalan standar CIRSE PMC10844414).',
+        pitfall: 'Selalu evaluasi citra VNC berdampingan dengan citra pasca-kontras agar kalsifikasi dinding aneurisma tidak keliru dibaca sebagai endoleak.',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (Aliran Lambat)', rate: 2.5, vol: 50, dur: 20 },
+          { type: 'B', label: 'Saline Spacer', rate: 2.5, vol: 20, dur: 8 },
+          { type: 'P', label: 'Pause (Jeda Endoleak)', rate: 0, vol: 0, dur: 50 },
+          { type: 'A', label: 'Bolus 2 (Aliran Cepat)', rate: 4.0, vol: 60, dur: 15 },
+          { type: 'B', label: 'Saline Chaser', rate: 4.0, vol: 40, dur: 10 }
+        ]
+      },
+      {
+        id: 'thorax-svc',
+        cat: 'Toraks/Vaskular',
+        title: 'CT Thorax Bebas Artefak SVC',
+        sub: 'Opasifikasi vaskular toraks + KGB mediastinum bebas streak',
+        phases: 'Vaskular + Soft Tissue',
+        targetSlow: 'Jaringan / KGB',
+        targetFast: 'A. Pulmonalis',
+        scanShort: 'Delay 70 dtk',
+        timingFull: 'Fixed delay 70 detik total pasca awal injeksi (vena antekubital kanan 20G).',
+        evidence: 'Studi PMC6319851: densitas pekat vena brakiosefalika turun 1.506 → 240 HU dan SVC turun 796 → 127 HU (p < 0,0001), menghilangkan streak artifact sementara arteri pulmonalis tetap ~302–337 HU.',
+        pitfall: 'Utamakan akses vena antekubital kanan untuk jalur terpendek menuju SVC dan pastikan saline chaser 40 mL dijalankan tuntas.',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (60 mL)', rate: 2.5, vol: 60, dur: 24 },
+          { type: 'B', label: 'Saline Spacer', rate: 2.5, vol: 20, dur: 8 },
+          { type: 'P', label: 'Pause Singkat', rate: 0, vol: 0, dur: 5 },
+          { type: 'A', label: 'Bolus 2 (40 mL)', rate: 2.5, vol: 40, dur: 16 },
+          { type: 'B', label: 'Saline Chaser', rate: 2.5, vol: 40, dur: 16 }
+        ]
+      },
+      {
+        id: 'cta-runoff',
+        cat: 'Toraks/Vaskular',
+        title: 'CTA Runoff Ekstremitas Bawah (PAD)',
+        sub: 'Memperpanjang plateau arteri hingga infrapoplitea tanpa outrunning',
+        phases: 'Plateau Arteri Panjang',
+        targetSlow: 'A. Infrapoplitea',
+        targetFast: 'Aorta–Femoralis',
+        scanShort: 'BT Aorta Abd',
+        timingFull: 'Bolus tracking pada aorta abdominalis untuk sapuan kontinyu hingga pedis.',
+        evidence: 'Studi n = 89 (PMC11027256): opasifikasi arteri infrapoplitea melonjak 337,87 vs 254,74 HU (p < 0,001) dengan akurasi deteksi stenosis >50% sebesar 96% dan oklusi 97%.',
+        pitfall: 'Sesuaikan pitch/kecepatan meja agar tidak mendahului laju aliran darah pada pasien penyakit arteri perifer berat (bolus outrunning).',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (55% Distal)', rate: 3.5, vol: 65, dur: 19 },
+          { type: 'P', label: 'Pause Singkat', rate: 0, vol: 0, dur: 12 },
+          { type: 'A', label: 'Bolus 2 (45% Proksimal)', rate: 3.0, vol: 55, dur: 18 },
+          { type: 'B', label: 'Saline Chaser', rate: 3.0, vol: 40, dur: 13 }
+        ]
+      },
+      {
+        id: 'may-thurner',
+        cat: 'Toraks/Vaskular',
+        title: 'May-Thurner Syndrome (RCIA & LCIV)',
+        sub: 'Opasifikasi simultan arteri iliaka kanan & vena iliaka kiri dalam 1× scan',
+        phases: 'Vena + Arteri · 1× Scan',
+        targetSlow: 'LCIV & Kolateral Pelvis',
+        targetFast: 'RCIA (Arteri)',
+        scanShort: 'Manual Visual / 240 HU',
+        timingFull: 'Trigger Manual Visual pada Bolus 2 (mulai detik ke-10 + delay 5–6 dtk) atau Threshold Absolut 230–250 HU (hindari 120–150 HU karena baseline shift 90–130 HU dari Bolus 1).',
+        evidence: 'Single-Pass Split-Bolus (600 mgI/kgBB, 63% B1 + 37% B2) memangkas dosis radiasi pelvis/gonad ~80% dibanding protokol 5-fase penuh. Pada eGFR 30–45, modifikasi 80 kVp (BB <70 kg) memangkas kontras 35–45% (cukup 50–60 mL).',
+        pitfall: 'Wajib hidrasi oral 500 mL (30–60 mnt pra-scan) dan DILARANG manuver Valsalva (cukup inspirasi dangkal tenang). Bila memakai Test Bolus dengan ROI IVC setinggi ginjal, tambahkan koreksi +40 dtk (pelvis) atau +65 dtk (+DVT).',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (63% Vena)', rate: 2.5, vol: 70, dur: 28 },
+          { type: 'B', label: 'Flush NaCl 1', rate: 2.5, vol: 20, dur: 8 },
+          { type: 'P', label: 'Pause (Fokus Pelvis)', rate: 0, vol: 0, dur: 44 },
+          { type: 'A', label: 'Bolus 2 (37% Arteri)', rate: 4.0, vol: 40, dur: 10 },
+          { type: 'B', label: 'Chaser NaCl 2', rate: 4.0, vol: 45, dur: 11 }
+        ]
+      },
+      {
+        id: 'msct-leher',
+        cat: 'Kepala/Leher',
+        title: 'MSCT Soft Tissue Leher (Tumor/KGB)',
+        sub: 'Mempertajam batas tumor & nekrosis KGB sekaligus karotis–jugularis',
+        phases: 'Mukosa + Vaskular',
+        targetSlow: 'Mukosa / KGB',
+        targetFast: 'Karotis / Jugularis',
+        scanShort: '35 dtk pasca-B2',
+        timingFull: 'Scan 35 detik pasca-Bolus 2 (~85 detik total dari awal Bolus 1).',
+        evidence: 'Rujukan Garuda (2020) & protokol soft tissue neck: opasifikasi serentak arteri karotis–vertebralis dan jaringan lunak/abses leher dalam 1 eksposi bebas artefak menelan berulang.',
+        pitfall: 'Instruksikan pasien untuk tidak menelan dan bernapas tenang selama sapuan agar tidak timbul artefak starburst di laring dan hipofaring.',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (Mukosa/KGB)', rate: 2.5, vol: 60, dur: 24 },
+          { type: 'B', label: 'Saline Spacer', rate: 2.5, vol: 20, dur: 8 },
+          { type: 'P', label: 'Pause (30 dtk)', rate: 0, vol: 0, dur: 30 },
+          { type: 'A', label: 'Bolus 2 (Vaskular)', rate: 2.5, vol: 20, dur: 8 },
+          { type: 'B', label: 'Saline Chaser', rate: 2.5, vol: 40, dur: 16 }
+        ]
+      },
+      {
+        id: 'sinus-fungal',
+        cat: 'Kepala/Leher',
+        title: 'Sinusitis Fungal Invasif (One-Stop)',
+        sub: 'Evaluasi sinus, orbita, karotis interna & sinus kavernosus dalam 1 fase',
+        phases: 'Mukosa + Karotis',
+        targetSlow: 'Mukosa / Kavernosus',
+        targetFast: 'A. Karotis Interna',
+        scanShort: 'BT 100 HU Aorta',
+        timingFull: 'Bolus tracking 100 HU di aorta asendens pada Bolus 2 (dosis efektif sangat rendah ~1,7 mSv).',
+        evidence: 'Studi Bhalla et al. (PMC9912232, 2023): dosis 1 mL/kg dibagi 2/3 + jeda 30 dtk + 1/3 memberikan evaluasi komprehensif mukosa sinus, orbita, arteri karotis, hingga vena jugularis dalam 1 eksposi.',
+        pitfall: 'Pastikan laju alir 3,5–4,0 mL/s pada IV antekubital kanan agar opasifikasi arteri karotis interna dan sinus kavernosus optimal.',
+        steps: [
+          { type: 'A', label: 'Bolus 1 (2/3 Dosis)', rate: 4.0, vol: 47, dur: 12 },
+          { type: 'B', label: 'Saline Spacer', rate: 4.0, vol: 20, dur: 5 },
+          { type: 'P', label: 'Pause (30 dtk)', rate: 0, vol: 0, dur: 30 },
+          { type: 'A', label: 'Bolus 2 (1/3 Dosis)', rate: 3.5, vol: 23, dur: 7 },
+          { type: 'B', label: 'Saline Chaser', rate: 3.5, vol: 30, dur: 9 }
+        ]
+      }
+    ];
+
+    // === STATE ===
+    let selectedCat = 'Semua';
+    let currentCaseId = CASES[0].id;
+    let pedsWeightKg = 25;
+    let speedMult = 5;
+    let running = false;
+    let simTime = 0; // virtual seconds
+    let lastTs = null;
+    let rafId = null;
+
+    function getActiveCase() {
+      const base = CASES.find(c => c.id === currentCaseId) || CASES[0];
+      if (!base.weightBased) return base;
+      const totalC = Math.min(100, Math.round(pedsWeightKg * 2));
+      const half = Math.round(totalC / 2);
+      const rate = base.weightBased === 'kim' ? (pedsWeightKg < 15 ? 1.5 : 2.0) : 1.5;
+      const dHalf = Math.max(4, Math.round(half / rate));
+      if (base.weightBased === 'kim') {
+        const dSal = dHalf;
+        const pauseRem = Math.max(2, 30 - dHalf - dSal);
+        const dSal2 = Math.max(4, 25 - dHalf);
+        return {
+          ...base,
+          steps: [
+            { type: 'A', label: `Bolus 1 (50% · ${half} ml)`, rate, vol: half, dur: dHalf },
+            { type: 'B', label: `Saline 1 (${half} ml)`, rate, vol: half, dur: dSal },
+            { type: 'P', label: 'Jeda ke Detik 30', rate: 0, vol: 0, dur: pauseRem },
+            { type: 'A', label: `Bolus 2 (50% · ${half} ml)`, rate, vol: half, dur: dHalf },
+            { type: 'B', label: 'Saline 2 + Scan 25 dtk', rate, vol: half, dur: dSal2 }
+          ]
+        };
+      }
+      return {
+        ...base,
+        steps: [
+          { type: 'A', label: `Bolus 1 (50% · ${half} ml)`, rate: 1.5, vol: half, dur: dHalf },
+          { type: 'B', label: 'Saline Spacer', rate: 1.5, vol: 15, dur: 10 },
+          { type: 'P', label: 'Pause (15 mnt Ureter)', rate: 0, vol: 0, dur: 900 },
+          { type: 'A', label: `Bolus 2 (50% · ${half} ml)`, rate: 1.5, vol: half, dur: dHalf },
+          { type: 'B', label: 'Saline Chaser', rate: 1.5, vol: 20, dur: 13 }
+        ]
+      };
+    }
+
+    function fmtMMSS(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function getCaseTotals(c) {
+      let volA = 0, volB = 0, totalDur = 0;
+      c.steps.forEach(st => {
+        if (st.type === 'A') volA += st.vol;
+        if (st.type === 'B') volB += st.vol;
+        totalDur += st.dur;
+      });
+      return { volA, volB, totalVol: volA + volB, totalDur };
+    }
+
+    function getPedsKvp(kg) {
+      if (kg < 10) return '70 kVp';
+      if (kg <= 30) return '80 kVp';
+      if (kg <= 50) return '100 kVp';
+      return '120 kVp';
+    }
+
+    // === RENDER FILTERS & CASE LIST ===
+    function renderFilters() {
+      const cats = ['Semua', ...new Set(CASES.map(c => c.cat))];
+      const bar = document.getElementById('sb_catFilterBar');
+      bar.innerHTML = cats.map(cat => {
+        const active = cat === selectedCat;
+        return `<button type="button" data-cat="${cat}" class="cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+          active ? 'bg-sky-500 text-slate-950' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'
+        }">${cat}</button>`;
+      }).join('');
+      bar.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCat = btn.dataset.cat;
+          renderFilters();
+          renderCaseList();
+        });
+      });
+    }
+
+    function renderCaseList() {
+      const filtered = selectedCat === 'Semua' ? CASES : CASES.filter(c => c.cat === selectedCat);
+      document.getElementById('sb_caseCountBadge').textContent = `${filtered.length} kasus`;
+      const list = document.getElementById('sb_caseList');
+      list.innerHTML = filtered.map(c => {
+        const active = c.id === currentCaseId;
+        return `
+          <button type="button" data-id="${c.id}" class="case-item w-full text-left p-2.5 rounded-xl border transition ${
+            active
+              ? 'bg-emerald-500/15 border-emerald-400/70 text-white'
+              : 'bg-slate-950/70 border-slate-800/80 text-slate-300 hover:border-slate-600'
+          }">
+            <div class="flex items-center justify-between gap-1 mb-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider ${active ? 'text-emerald-300' : 'text-sky-400'}">${c.cat}</span>
+              <span class="text-[10px] mono text-slate-400">${c.phases}</span>
+            </div>
+            <div class="text-xs font-extrabold leading-snug">${c.title}</div>
+          </button>
+        `;
+      }).join('');
+      list.querySelectorAll('.case-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCaseId = btn.dataset.id;
+          resetSim();
+          renderCaseList();
+          syncCaseMetadata();
+          renderFrame();
+        });
+      });
+    }
+
+    function syncCaseMetadata() {
+      const c = getActiveCase();
+      const totals = getCaseTotals(c);
+      document.getElementById('sb_activeCatPill').textContent = c.cat.toUpperCase();
+      document.getElementById('sb_activePhaseBadge').textContent = c.phases;
+      document.getElementById('sb_activeCaseTitle').textContent = c.title;
+      document.getElementById('sb_activeCaseSub').textContent = c.sub;
+      document.getElementById('sb_totalVolDisplay').textContent = `${totals.totalVol} ml`;
+      document.getElementById('sb_totalDurDisplay').textContent = fmtMMSS(totals.totalDur);
+      document.getElementById('sb_scanTimingShort').textContent = c.scanShort;
+      document.getElementById('sb_evidenceText').textContent = c.evidence;
+      document.getElementById('sb_timingFullText').textContent = c.timingFull;
+      document.getElementById('sb_pitfallText').textContent = c.pitfall;
+
+      const pedsBar = document.getElementById('sb_pedsWeightBar');
+      if (c.weightBased) {
+        pedsBar.classList.remove('hidden');
+        const totalC = Math.min(100, Math.round(pedsWeightKg * 2));
+        const half = Math.round(totalC / 2);
+        document.getElementById('sb_pedsWeightVal').textContent = `${pedsWeightKg} kg`;
+        document.getElementById('sb_pedsDoseVal').textContent = `Total: ${totalC} ml (${half}+${half})`;
+        document.getElementById('sb_pedsKvpVal').textContent = getPedsKvp(pedsWeightKg);
+      } else {
+        pedsBar.classList.add('hidden');
+      }
+    }
+
+    // === SIMULATION ENGINE ===
+    function computeStateAt(c, t) {
+      const totals = getCaseTotals(c);
+      let acc = 0;
+      let usedA = 0, usedB = 0;
+      let activeIdx = -1;
+      let activeRem = 0;
+      let activeFrac = 0;
+      const rowRems = c.steps.map(st => st.dur);
+
+      for (let i = 0; i < c.steps.length; i++) {
+        const st = c.steps[i];
+        const t0 = acc;
+        const t1 = acc + st.dur;
+        if (t >= t1) {
+          if (st.type === 'A') usedA += st.vol;
+          if (st.type === 'B') usedB += st.vol;
+          rowRems[i] = 0;
+        } else if (t >= t0) {
+          activeIdx = i;
+          const u = st.dur > 0 ? (t - t0) / st.dur : 1;
+          activeFrac = u;
+          activeRem = Math.max(0, t1 - t);
+          rowRems[i] = activeRem;
+          if (st.type === 'A') usedA += st.vol * u;
+          if (st.type === 'B') usedB += st.vol * u;
+        }
+        acc = t1;
+      }
+
+      const done = t >= totals.totalDur && totals.totalDur > 0;
+      const remA = Math.max(0, totals.volA - usedA);
+      const remB = Math.max(0, totals.volB - usedB);
+      let psi = 0;
+      if (activeIdx >= 0) {
+        const st = c.steps[activeIdx];
+        if (st.type === 'A') psi = Math.min(310, Math.round(45 + st.rate * 48));
+        else if (st.type === 'B') psi = Math.min(280, Math.round(35 + st.rate * 38));
+        else psi = 6; // KVO minimal line pressure
+      }
+
+      const progress = totals.totalDur > 0 ? Math.min(1, t / totals.totalDur) : 0;
+      return { totals, activeIdx, activeRem, activeFrac, rowRems, remA, remB, psi, progress, done };
+    }
+
+    function renderConsoleRows(c, stState) {
+      const box = document.getElementById('sb_consoleRows');
+      box.innerHTML = c.steps.map((st, idx) => {
+        const isAct = idx === stState.activeIdx;
+        const isDone = stState.rowRems[idx] === 0 && (stState.activeIdx > idx || stState.done);
+        let badgeBg = 'bg-slate-800 text-slate-300';
+        let rowCls = 'bg-slate-950/80 border-slate-800 text-slate-300';
+        if (st.type === 'A') {
+          badgeBg = isAct ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-950 text-emerald-300 border border-emerald-700/50';
+          if (isAct) rowCls = 'bg-emerald-500/20 border-emerald-400 text-white shadow-md shadow-emerald-500/10';
+        } else if (st.type === 'B') {
+          badgeBg = isAct ? 'bg-sky-400 text-slate-950' : 'bg-sky-950 text-sky-300 border border-sky-700/50';
+          if (isAct) rowCls = 'bg-sky-500/20 border-sky-400 text-white shadow-md shadow-sky-500/10';
+        } else {
+          badgeBg = isAct ? 'bg-amber-400 text-slate-950' : 'bg-amber-950/70 text-amber-300 border border-amber-700/50';
+          if (isAct) rowCls = 'bg-amber-400/20 border-amber-400 text-white shadow-md shadow-amber-500/15';
+        }
+        if (isDone) rowCls += ' opacity-55';
+
+        const rateTxt = st.type === 'P' ? st.label : `${st.label} · ${st.rate.toFixed(1)} ml/s`;
+        const volTxt = st.type === 'P' ? 'HOLD' : `${st.vol} ml`;
+        const timeTxt = fmtMMSS(stState.rowRems[idx]);
+
+        return `
+          <div class="grid grid-cols-12 gap-1.5 items-center px-2 py-2 rounded-lg border transition ${rowCls}">
+            <div class="col-span-2 flex items-center gap-1">
+              <span class="px-2 py-0.5 rounded font-black text-xs mono ${badgeBg}">${st.type === 'P' ? 'PAUSE' : st.type}</span>
+            </div>
+            <div class="col-span-4 text-xs font-bold truncate">${rateTxt}</div>
+            <div class="col-span-3 text-center mono text-xs font-extrabold">${volTxt}</div>
+            <div class="col-span-3 text-center mono text-sm font-black ${isAct ? 'text-amber-300' : 'text-slate-200'}">${timeTxt}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInjectorSvg(c, stState) {
+      const { totals, activeIdx, remA, remB } = stState;
+      const st = activeIdx >= 0 ? c.steps[activeIdx] : null;
+      const fracA = totals.volA > 0 ? remA / totals.volA : 0;
+      const fracB = totals.volB > 0 ? remB / totals.volB : 0;
+
+      const maxH = 117;
+      const hA = Math.max(0, Math.round(maxH * fracA));
+      const hB = Math.max(0, Math.round(maxH * fracB));
+      const yA = 171 - hA;
+      const yB = 171 - hB;
+
+      document.getElementById('sb_liquidA').setAttribute('y', yA);
+      document.getElementById('sb_liquidA').setAttribute('height', hA);
+      document.getElementById('sb_plungerA').setAttribute('y', Math.max(48, yA - 8));
+      document.getElementById('sb_rodA').setAttribute('height', Math.max(4, yA - 52));
+      document.getElementById('sb_volTextA').textContent = `${Math.round(remA)} ml`;
+      document.getElementById('sb_volTextA').setAttribute('fill', hA > 28 ? '#07131e' : '#e2e8f0');
+
+      document.getElementById('sb_liquidB').setAttribute('y', yB);
+      document.getElementById('sb_liquidB').setAttribute('height', hB);
+      document.getElementById('sb_plungerB').setAttribute('y', Math.max(48, yB - 8));
+      document.getElementById('sb_rodB').setAttribute('height', Math.max(4, yB - 52));
+      document.getElementById('sb_volTextB').textContent = `${Math.round(remB)} ml`;
+      document.getElementById('sb_volTextB').setAttribute('fill', hB > 28 ? '#07131e' : '#e2e8f0');
+
+      const isA = st && st.type === 'A';
+      const isB = st && st.type === 'B';
+      const isP = st && st.type === 'P';
+
+      document.getElementById('sb_barrelA').setAttribute('stroke', isA ? '#4ade80' : '#475569');
+      document.getElementById('sb_barrelB').setAttribute('stroke', isB ? '#38bdf8' : '#475569');
+      document.getElementById('sb_tubeA').setAttribute('stroke', isA ? '#22c55e' : '#334155');
+      document.getElementById('sb_tubeB').setAttribute('stroke', isB ? '#38bdf8' : '#334155');
+      document.getElementById('sb_tubeOut').setAttribute('stroke', isA ? '#22c55e' : (isB ? '#38bdf8' : '#334155'));
+
+      // Animate chevrons
+      const tick = Math.floor(performance.now() / 130) % 4;
+      const chevALines = document.querySelectorAll('#sb_chevA polyline');
+      chevALines.forEach((pl, i) => pl.setAttribute('stroke', isA && i === tick ? '#4ade80' : '#1e3a2f'));
+      const chevBLines = document.querySelectorAll('#sb_chevB polyline');
+      chevBLines.forEach((pl, i) => pl.setAttribute('stroke', isB && i === tick ? '#38bdf8' : '#18324a'));
+
+      // Droplets in Y-tubing
+      const dropLayer = document.getElementById('sb_dropletsLayer');
+      if (running && (isA || isB)) {
+        const col = isA ? '#4ade80' : '#38bdf8';
+        const sx = isA ? 96 : 224;
+        const phase = (performance.now() / 550) % 1;
+        let html = '';
+        for (let k = 0; k < 4; k++) {
+          const u = (phase + k * 0.25) % 1;
+          let cx, cy;
+          if (u < 0.65) {
+            const s = u / 0.65;
+            cx = sx + (160 - sx) * s;
+            cy = 192 + (232 - 192) * s;
+          } else {
+            const s = (u - 0.65) / 0.35;
+            cx = 160;
+            cy = 232 + 30 * s;
+          }
+          html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4" fill="#ffffff" stroke="${col}" stroke-width="2"/>`;
+        }
+        dropLayer.innerHTML = html;
+      } else {
+        dropLayer.innerHTML = '';
+      }
+
+      // Pause overlay
+      const po = document.getElementById('sb_pauseOverlay');
+      po.setAttribute('opacity', isP ? '1' : '0');
+      if (isP) {
+        document.getElementById('sb_pauseOverlayText').textContent = `PAUSE ${fmtMMSS(stState.activeRem)}`;
+      }
+
+      // Status Pill & PSI
+      const pill = document.getElementById('sb_injectorStatePill');
+      if (stState.done) {
+        pill.textContent = '1× SCAN SELESAI';
+        pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-teal-500/20 text-teal-300 border border-teal-500/40';
+      } else if (isA) {
+        pill.textContent = 'INJEKSI KONTRAS A';
+        pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else if (isB) {
+        pill.textContent = 'BILAS SALINE B';
+        pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-sky-500/20 text-sky-300 border border-sky-500/40';
+      } else if (isP) {
+        pill.textContent = 'HOLD / PAUSE';
+        pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        pill.textContent = 'STANDBY';
+        pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold mono bg-slate-800 text-slate-300';
+      }
+
+      document.getElementById('sb_psiReadout').textContent = `${stState.psi} psi`;
+      const psiBar = document.getElementById('sb_psiBar');
+      psiBar.style.width = `${Math.min(100, (stState.psi / 325) * 100).toFixed(1)}%`;
+      psiBar.className = `h-full transition-all duration-150 ${isB ? 'bg-sky-400' : (isP ? 'bg-amber-400' : 'bg-emerald-400')}`;
+    }
+
+    function drawBloodstream(c, stState) {
+      const canvas = document.getElementById('sb_vesselCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10) return;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const x0 = 24, x1 = w - 24, cy = h * 0.58;
+      // Vessel wall
+      ctx.fillStyle = '#142033';
+      ctx.strokeStyle = '#334d6e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x0, cy - 18, x1 - x0, 36, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      // Anatomical checkpoints
+      const stops = [
+        { f: 0.06, t1: 'IV Lengan', t2: 'Masuk', col: '#94a3b8' },
+        { f: 0.31, t1: 'Jantung/Paru', t2: 'Transit', col: '#94a3b8' },
+        { f: 0.62, t1: c.targetFast, t2: 'FASE CEPAT', col: '#4ade80' },
+        { f: 0.88, t1: c.targetSlow, t2: 'FASE LAMBAT', col: '#fbbf24' }
+      ];
+      ctx.textAlign = 'center';
+      stops.forEach(s => {
+        const sx = x0 + (x1 - x0) * s.f;
+        ctx.strokeStyle = s.col;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx, cy - 26);
+        ctx.lineTo(sx, cy - 18);
+        ctx.stroke();
+        ctx.fillStyle = s.col;
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.fillText(s.t1, sx, cy - 42);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 9px monospace';
+        ctx.fillText(s.t2, sx, cy - 30);
+      });
+
+      const p = stState.progress;
+      // Wave 1 (Bolus 1 -> advances steadily from 0.06 to 0.88 across 0..0.92 progress)
+      if (p > 0.01) {
+        const w1f = Math.min(0.88, 0.06 + (p / 0.88) * 0.82);
+        const w1x = x0 + (x1 - x0) * w1f;
+        ctx.fillStyle = w1f > 0.72 ? '#f59e0b' : '#22c55e';
+        ctx.beginPath();
+        ctx.roundRect(Math.max(x0 + 4, w1x - 34), cy - 13, 68, 26, 13);
+        ctx.fill();
+        ctx.fillStyle = '#07131e';
+        ctx.font = '800 10px monospace';
+        ctx.fillText('BOLUS 1', w1x, cy + 3.5);
+      }
+
+      // Wave 2 (starts around p = 0.52 -> hits 0.62 at p = 0.88)
+      if (p > 0.50) {
+        const u2 = Math.min(1, (p - 0.50) / 0.38);
+        const w2f = 0.06 + u2 * 0.56;
+        const w2x = x0 + (x1 - x0) * w2f;
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.roundRect(Math.max(x0 + 4, w2x - 32), cy - 13, 64, 26, 13);
+        ctx.fill();
+        ctx.fillStyle = '#07131e';
+        ctx.font = '800 10px monospace';
+        ctx.fillText('BOLUS 2', w2x, cy + 3.5);
+      }
+
+      // Blue Saline Chaser (starts around p = 0.74)
+      if (p > 0.74) {
+        const us = Math.min(1, (p - 0.74) / 0.24);
+        const sf = 0.06 + us * 0.42;
+        const sx = x0 + (x1 - x0) * sf;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.roundRect(Math.max(x0 + 4, sx - 24), cy - 11, 48, 22, 11);
+        ctx.fill();
+        ctx.fillStyle = '#07131e';
+        ctx.font = '800 9px monospace';
+        ctx.fillText('NaCl', sx, cy + 3);
+      }
+
+      // 1x CT Gantry Scan Beam when p >= 0.85!
+      const scanBadge = document.getElementById('sb_scanStatusBadge');
+      if (p >= 0.85) {
+        const gx0 = x0 + (x1 - x0) * 0.49;
+        const gx1 = x0 + (x1 - x0) * 0.98;
+        ctx.strokeStyle = '#2dd4bf';
+        ctx.fillStyle = 'rgba(45, 212, 191, 0.12)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(gx0, cy - 56, gx1 - gx0, 86, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        const sweep = ((performance.now() / 650) % 1);
+        const bx = gx0 + 6 + (gx1 - gx0 - 12) * sweep;
+        ctx.strokeStyle = '#5eead4';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bx, cy - 54);
+        ctx.lineTo(bx, cy + 28);
+        ctx.stroke();
+
+        ctx.fillStyle = '#2dd4bf';
+        ctx.font = '800 11px Inter, sans-serif';
+        ctx.fillText('1× SCAN CT MENANGKAP SEMUA FASE SEKALIGUS', (gx0 + gx1) / 2, h - 10);
+
+        scanBadge.textContent = '1× SCAN AKTIF';
+        scanBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold mono bg-teal-500/20 text-teal-300 border border-teal-500/40';
+      } else if (running) {
+        scanBadge.textContent = 'SIRKULASI BERJALAN';
+        scanBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else {
+        scanBadge.textContent = 'MENUNGGU';
+        scanBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold mono bg-slate-800 text-slate-400';
+      }
+    }
+
+    function drawHuCurve(stState) {
+      const canvas = document.getElementById('sb_huCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10) return;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+      const padL = 32, padR = 12, padT = 14, padB = 22;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      // Grid
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      [0, 100, 200, 300].forEach(hu => {
+        const y = padT + ph - (hu / 340) * ph;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + pw, y);
+        ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 9px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(hu), padL - 5, y + 3);
+      });
+
+      // Scan Window Band (0.84..0.96)
+      const sx0 = padL + pw * 0.84;
+      const sx1 = padL + pw * 0.96;
+      ctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
+      ctx.fillRect(sx0, padT, sx1 - sx0, ph);
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(sx0, padT); ctx.lineTo(sx0, padT + ph);
+      ctx.moveTo(sx1, padT); ctx.lineTo(sx1, padT + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw curves up to current progress (show faint ghost preview at 0%)
+      const maxU = stState.progress > 0.01 ? stState.progress : 1.0;
+      const isGhost = stState.progress <= 0.01;
+
+      function plotCurve(fn, col) {
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = isGhost ? 0.35 : 1.0;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const N = 120;
+        for (let i = 0; i <= N; i++) {
+          const u = (i / N) * maxU;
+          const hu = fn(u);
+          const x = padL + u * pw;
+          const y = padT + ph - (hu / 340) * ph;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1.0;
+      }
+
+      // Bolus 1 slow plateau peaking around u=0.90
+      plotCurve(u => 155 * Math.exp(-0.5 * Math.pow((u - 0.90) / 0.24, 2)) / (1 + Math.exp(-(u - 0.18) / 0.06)), '#fbbf24');
+      // Bolus 2 sharp arterial peak around u=0.90
+      plotCurve(u => 310 * Math.exp(-0.5 * Math.pow((u - 0.90) / 0.075, 2)) / (1 + Math.exp(-(u - 0.65) / 0.03)), '#4ade80');
+    }
+
+    function updateNarration(c, stState) {
+      const el = document.getElementById('sb_liveNarration');
+      if (stState.done) {
+        el.textContent = `Selesai: 1× Scan CT menangkap ${c.targetFast} dan ${c.targetSlow} secara bersamaan.`;
+        return;
+      }
+      if (stState.activeIdx < 0) {
+        el.textContent = 'Tekan START untuk melihat pergerakan Bolus 1, hitung mundur Pause, dan sapuan 1× Scan CT.';
+        return;
+      }
+      const st = c.steps[stState.activeIdx];
+      if (st.type === 'A') {
+        el.textContent = `${st.label}: Tabung A mendorong ${st.vol} ml pada ${st.rate.toFixed(1)} ml/s (sisa ${fmtMMSS(stState.activeRem)}).`;
+      } else if (st.type === 'P') {
+        el.textContent = `${st.label}: Injektor berhenti (${fmtMMSS(stState.activeRem)}), sementara Bolus 1 terus melaju menuju ${c.targetSlow}.`;
+      } else {
+        el.textContent = `${st.label}: Tabung B membilas ${st.vol} ml NaCl untuk mendorong dead-space dan menekan artefak SVC.`;
+      }
+    }
+
+    function renderFrame() {
+      const c = getActiveCase();
+      const stState = computeStateAt(c, simTime);
+      document.getElementById('sb_masterClock').textContent = `T = ${fmtMMSS(simTime)}`;
+      renderConsoleRows(c, stState);
+      renderInjectorSvg(c, stState);
+      drawBloodstream(c, stState);
+      drawHuCurve(stState);
+      updateNarration(c, stState);
+    }
+
+    function loop(ts) {
+      if (!running) return;
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      const c = getActiveCase();
+      const totals = getCaseTotals(c);
+      simTime = Math.min(totals.totalDur, simTime + dt * speedMult);
+      renderFrame();
+      if (simTime >= totals.totalDur) {
+        running = false;
+        document.getElementById('sb_btnStartLabel').textContent = 'ULANGI';
+        return;
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startSim() {
+      const c = getActiveCase();
+      const totals = getCaseTotals(c);
+      if (simTime >= totals.totalDur) simTime = 0;
+      if (running) return;
+      running = true;
+      lastTs = null;
+      document.getElementById('sb_btnStartLabel').textContent = 'BERJALAN...';
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function holdSim() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      document.getElementById('sb_btnStartLabel').textContent = 'LANJUT';
+      renderFrame();
+    }
+
+    function resetSim() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      simTime = 0;
+      lastTs = null;
+      document.getElementById('sb_btnStartLabel').textContent = 'START';
+      renderFrame();
+    }
+
+    // === PAUSE CALCULATOR ===
+    function updatePauseCalc() {
+      const t1 = Number(document.getElementById('sb_calcT1').value) || 0;
+      const b1 = Number(document.getElementById('sb_calcB1').value) || 0;
+      const t2 = Number(document.getElementById('sb_calcT2').value) || 0;
+      const pause = t1 - b1 - t2;
+      const resEl = document.getElementById('sb_calcResult');
+      const warnEl = document.getElementById('sb_calcWarning');
+      if (pause < 0) {
+        resEl.textContent = `${pause} detik (Tidak Valid)`;
+        warnEl.textContent = 'Durasi B1 + T2 melebihi target T1. Naikkan laju alir B1 atau kurangi volume B1.';
+      } else {
+        resEl.textContent = `${pause} detik (${fmtMMSS(pause)})`;
+        warnEl.textContent = `Program Pause ${fmtMMSS(pause)} di injektor agar Bolus 1 dan Bolus 2 bertemu tepat di detik ke-${t1}.`;
+      }
+    }
+
+    // === BIND EVENTS ===
+    document.getElementById('sb_btnStart').addEventListener('click', startSim);
+    document.getElementById('sb_btnHold').addEventListener('click', holdSim);
+    document.getElementById('sb_btnReset').addEventListener('click', resetSim);
+
+    document.querySelectorAll('#simulator .speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        speedMult = Number(btn.dataset.speed);
+        document.querySelectorAll('#simulator .speed-btn').forEach(b => {
+          const act = Number(b.dataset.speed) === speedMult;
+          b.className = `speed-btn px-2.5 py-1 rounded-lg text-xs font-bold mono ${act ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
+        });
+      });
+    });
+
+    document.getElementById('sb_pedsWeightSlider').addEventListener('input', e => {
+      pedsWeightKg = Number(e.target.value);
+      resetSim();
+      syncCaseMetadata();
+      renderFrame();
+    });
+
+    document.getElementById('sb_tabSimBtn').addEventListener('click', () => {
+      document.getElementById('sb_simView').classList.remove('hidden');
+      document.getElementById('sb_calcView').classList.add('hidden');
+      document.getElementById('sb_tabSimBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition';
+      document.getElementById('sb_tabCalcBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      renderFrame();
+    });
+
+    document.getElementById('sb_tabCalcBtn').addEventListener('click', () => {
+      document.getElementById('sb_simView').classList.add('hidden');
+      document.getElementById('sb_calcView').classList.remove('hidden');
+      document.getElementById('sb_tabCalcBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition';
+      document.getElementById('sb_tabSimBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      updatePauseCalc();
+    });
+
+    ['sb_calcT1', 'sb_calcB1', 'sb_calcT2'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updatePauseCalc);
+    });
+
+    document.querySelectorAll('#simulator .calc-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [t1, b1, t2] = btn.dataset.preset.split(',');
+        document.getElementById('sb_calcT1').value = t1;
+        document.getElementById('sb_calcB1').value = b1;
+        document.getElementById('sb_calcT2').value = t2;
+        updatePauseCalc();
+      });
+    });
+
+    window.addEventListener('resize', () => renderFrame());
+
+    // Init
+    renderFilters();
+    renderCaseList();
+    syncCaseMetadata();
+    updatePauseCalc();
+    renderFrame();
+  
+  })();
   </script>
 </body>
 </html>
